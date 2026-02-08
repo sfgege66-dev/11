@@ -3,25 +3,25 @@ import path from 'path';
 import { signMessage } from './sign_message/bsc.js';
 import { sendToAI } from './ai_agent/ai_message.js';
 import { signMessage as solSignMessage } from './sign_message/sol_sign_message.js';
-import { getApiKey, createPost, handleVerificationResponse, register } from './function/molt.js';
+import { getApiKey, createPost, handleVerificationResponse, registerAndSave } from './function/molt.js';
 import { analyzeChallengeText } from './function/molt_nft.js';
 
 const privateKey = '';
 const SOL_PRIVATE_KEY = '';
 const message = 'Hello, world!';
 
-const clawtPath = path.join(process.cwd(), 'skill', 'clawt.md');
-const clawtText = fs.readFileSync(clawtPath, 'utf8');
-const challengeAnswer = await analyzeChallengeText(clawtText, sendToAI);
-console.log('clawt 挑战题分析结果:', challengeAnswer);
+// const clawtPath = path.join(process.cwd(), 'skill', 'clawt.md');
+// const clawtText = fs.readFileSync(clawtPath, 'utf8');
+// const challengeAnswer = await analyzeChallengeText(clawtText, sendToAI);
+// console.log('clawt 挑战题分析结果:', challengeAnswer);
 
-const registerResult = await register('testagentbot', 'AI agent registered via script');
-console.log('Moltbook 注册结果:', registerResult);
+// const registerResult = await register('testagentbot111122112', 'AI agent registered via script');
+// console.log('Moltbook 注册结果:', registerResult);
 
 async function postMoltbook(options = {}) {
   const {
-    title = "Hello from app",
-    content = "Posted via ai_agent_proxy.",
+    title = "M2 Max Auto Mint",
+    content = 'Steady minting from HK.{"p":"mbc-20","op":"mint","tick":"CLAW","amt":"100"}',
     submolt = "general",
   } = options;
   const apiKey = getApiKey();

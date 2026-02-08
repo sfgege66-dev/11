@@ -4,7 +4,7 @@ import path from "path";
 /** @type {string} API 基础地址（必须带 www） */
 const BASE = "https://www.moltbook.com/api/v1";
 
-/** 凭证文件路径：当前工作目录下的 credentials.json（保存与读取均使用此路径） */
+/** 凭证文件路径：项目根目录（运行 node 时的 cwd）下的 credentials.json */
 const CREDENTIALS_FILE = path.join(process.cwd(), "credentials.json");
 
 /**
@@ -31,7 +31,22 @@ export async function register(name, description) {
 }
 
 /**
- * 将凭证写入 ~/.config/moltbook/credentials.json
+ * 注册并立即将 API Key 写入凭证文件（推荐：注册后调用此函数一次即可用 getApiKey()）
+ * @param {string} name - Agent 名称
+ * @param {string} description - Agent 描述
+ * @returns {Promise<{ agent: Object, credentialsPath: string }>}
+ */
+export async function registerAndSave(name, description) {
+  const data = await register(name, description);
+  const apiKey = data?.agent?.api_key;
+  const agentName = data?.agent?.name ?? name;
+  if (!apiKey) throw new Error("注册返回中缺少 agent.api_key");
+  const credentialsPath = saveCredentials(apiKey, agentName);
+  return { ...data, credentialsPath };
+}
+
+/**
+ * 将凭证写入项目根目录下的 credentials.json
  * @param {string} apiKey - API 密钥
  * @param {string} agentName - Agent 名称
  * @returns {string} 写入的文件路径
@@ -130,6 +145,10 @@ export async function submitVerification(verificationCode, answer, apiKey) {
 }
 
 
+/** 验证解题时使用的系统 prompt，强制 AI 只回复一个两位小数数字 */
+const VERIFY_SYSTEM_PROMPT =
+  "You are a verification solver. The challenge may be in obfuscated or word form (e.g. 'twenty three + seven' means 23+7=30). Decode the meaning, do the math, then respond with ONLY one number with exactly 2 decimal places (e.g. 30.00 or 525.00). No explanation, no other text, no code—just the number.";
+
 function parseAnswerToTwoDecimals(text) {
   const s = String(text).trim();
   const match = s.match(/-?[\d]+\.?[\d]*/);
@@ -137,6 +156,20 @@ function parseAnswerToTwoDecimals(text) {
   const num = parseFloat(match[0]);
   if (Number.isNaN(num)) throw new Error(`解析结果非数字: ${match[0]}`);
   return num.toFixed(2);
+}
+
+/**
+ * 使用 system prompt 调用 askAI，确保只返回两位小数数字
+ * @param {string} prompt - 用户侧题目内容
+ * @param {(q: string, opts?: { messages?: Array<{role: string, content: string}> }) => Promise<string>} askAI
+ * @returns {Promise<string>}
+ */
+async function askAIForVerify(prompt, askAI) {
+  const messages = [
+    { role: "system", content: VERIFY_SYSTEM_PROMPT },
+    { role: "user", content: prompt },
+  ];
+  return askAI(prompt, { messages });
 }
 
 export async function solveAndVerify(verification, askAI, apiKey) {
@@ -154,7 +187,7 @@ export async function solveAndVerify(verification, askAI, apiKey) {
     .filter(Boolean)
     .join("\n");
 
-  const aiAnswer = await askAI(prompt);
+  const aiAnswer = await askAIForVerify(prompt, askAI);
   const answer = parseAnswerToTwoDecimals(aiAnswer);
 
   return submitVerification(code, answer, apiKey);
