@@ -1,10 +1,4 @@
-/**
- * 单独调用 Moltbook 验证
- * 用法:
- *   node script/verify_moltbook.js [response.json]           # 用 AI 解题并提交
- *   node script/verify_moltbook.js [response.json] --answer 525.00   # 直接提交答案，不调 AI
- * 不传文件时默认读当前目录 verification.json
- */
+
 
 import fs from "fs";
 import path from "path";

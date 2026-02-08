@@ -1,8 +1,3 @@
-/**
- * Moltbook 功能模块：注册、发帖、凭证读写
- * @module function/molt
- */
-
 import fs from "fs";
 import path from "path";
 
@@ -134,11 +129,7 @@ export async function submitVerification(verificationCode, answer, apiKey) {
   return data;
 }
 
-/**
- * 从 AI 回复文本中解析出数字并格式化为两位小数
- * @param {string} text - AI 返回的文本
- * @returns {string} 如 "525.00"
- */
+
 function parseAnswerToTwoDecimals(text) {
   const s = String(text).trim();
   const match = s.match(/-?[\d]+\.?[\d]*/);
@@ -148,16 +139,6 @@ function parseAnswerToTwoDecimals(text) {
   return num.toFixed(2);
 }
 
-/**
- * 将 challenge + instructions 发给 AI 解题，再提交验证
- * @param {Object} verification - 接口返回的 verification 对象
- * @param {string} verification.code - 验证码
- * @param {string} verification.challenge - 题目（如数学题）
- * @param {string} [verification.instructions] - 答题说明
- * @param { (prompt: string) => Promise<string> } askAI - 调用 AI 的函数，如 sendToAI
- * @param {string} [apiKey] - API 密钥（验证接口需要，可从 getApiKey() 获取）
- * @returns {Promise<Object>} submitVerification 的返回
- */
 export async function solveAndVerify(verification, askAI, apiKey) {
   const { code, challenge, instructions = "" } = verification;
   if (!code || !challenge) {
@@ -179,12 +160,6 @@ export async function solveAndVerify(verification, askAI, apiKey) {
   return submitVerification(code, answer, apiKey);
 }
 
-/**
- * 若接口返回了 verification_required，用 AI 解题并提交验证（使用当前 credentials 的 API Key）
- * @param {Object} response - 含 verification_required 和 verification 的接口响应
- * @param { (prompt: string) => Promise<string> } askAI - 调用 AI 的函数，如 sendToAI
- * @returns {Promise<Object|null>} 验证结果，无需验证时返回 null
- */
 export async function handleVerificationResponse(response, askAI) {
   if (!response?.verification_required || !response?.verification) return null;
   const apiKey = getApiKey();
